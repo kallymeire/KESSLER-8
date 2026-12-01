@@ -1,0 +1,442 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KESSLER8 · Neuro-Symbolic Multimodal Cognitive Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07060f;
+  --card: rgba(16, 14, 30, 0.82);
+  --border: rgba(139, 118, 255, 0.22);
+  --text: #f0eeff;
+  --muted: #8b85b8;
+  --purple: #8b5cf6;
+  --cyan: #22d3ee;
+  --green: #34d399;
+  --pink: #f43f5e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(1100px 600px at 20% -10%, #23144d 0%, transparent 60%),
+              radial-gradient(900px 600px at 90% 10%, #0c2e42 0%, transparent 55%),
+              var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  min-height: 100vh;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; padding: 18px 28px 10px; flex-wrap: wrap;
+}
+.brand h1 {
+  font-size: 20px; font-weight: 700; letter-spacing: 0.16em;
+  background: linear-gradient(90deg, #fff, #b8a9ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.search-wrap { flex: 1; max-width: 560px; }
+.search-bar {
+  display: flex; align-items: center; background: rgba(19, 17, 36, 0.9);
+  border: 1px solid var(--border); border-radius: 999px; padding: 6px 8px 6px 16px;
+}
+.search-bar input {
+  flex: 1; background: transparent; border: 0; color: var(--text);
+  font: 13px 'Space Grotesk', sans-serif; outline: none;
+}
+.btn-run {
+  background: linear-gradient(135deg, var(--purple), var(--cyan));
+  color: #06050d; border: 0; border-radius: 999px; padding: 6px 16px;
+  font: 600 12px 'Space Grotesk', sans-serif; cursor: pointer;
+}
+.top-actions { display: flex; gap: 8px; }
+.pill-btn {
+  background: var(--card); border: 1px solid var(--border); color: var(--text);
+  border-radius: 999px; padding: 7px 14px; font: 500 12px 'Space Grotesk', sans-serif; cursor: pointer;
+}
+.pill-btn.danger { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+.kpi-strip { display: flex; gap: 14px; padding: 10px 28px 14px; flex-wrap: wrap; }
+.kpi-card {
+  display: flex; align-items: center; gap: 14px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 16px; padding: 12px 18px; min-width: 215px;
+}
+.ring { width: 44px; height: 44px; position: relative; }
+.ring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 3.5; }
+.ring .bg { stroke: rgba(255,255,255,0.08); }
+.ring .fg { stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.kpi-info b { display: block; font-size: 18px; font-weight: 700; }
+.kpi-info small { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; }
+.workspace {
+  display: grid; grid-template-columns: 1fr 370px; gap: 20px;
+  padding: 6px 28px 24px; align-items: start;
+}
+@media (max-width: 1060px) { .workspace { grid-template-columns: 1fr; } }
+.field-box {
+  position: relative; height: 540px; border-radius: 22px; border: 1px solid var(--border);
+  background: radial-gradient(circle at 38% 50%, rgba(139, 92, 246, 0.14), rgba(7, 6, 15, 0.92) 70%);
+  overflow: hidden;
+}
+#neural { width: 100%; height: 100%; display: block; cursor: pointer; }
+.response-pill {
+  position: absolute; top: 14px; left: 16px; right: 16px;
+  background: rgba(13, 11, 26, 0.85); border: 1px solid var(--border);
+  border-radius: 14px; padding: 10px 14px; font: 12px/1.45 'IBM Plex Mono', monospace; z-index: 2;
+}
+.response-pill b { color: var(--cyan); }
+.prompts-bar {
+  position: absolute; left: 16px; right: 16px; bottom: 14px;
+  display: flex; gap: 6px; flex-wrap: wrap; z-index: 2;
+}
+.chip {
+  background: rgba(13, 11, 26, 0.86); border: 1px solid var(--border); color: #d6d1ff;
+  border-radius: 999px; padding: 5px 11px; font: 11px 'Space Grotesk', sans-serif; cursor: pointer;
+}
+.inspector {
+  background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px;
+}
+.insp-head {
+  display: flex; align-items: center; gap: 12px; padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.hex-badge {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(34, 211, 238, 0.25));
+  border: 1px solid var(--cyan); display: grid; place-items: center;
+  font-weight: 700; font-size: 14px; color: var(--cyan);
+}
+.insp-title h2 { font-size: 16px; font-weight: 700; }
+.insp-title span { font-size: 11.5px; color: var(--muted); display: block; }
+.status-tag { margin-top: 4px; display: inline-block; font-size: 11px; color: var(--green); }
+.tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 14px 0;
+  background: rgba(7, 6, 15, 0.6); padding: 4px; border-radius: 12px;
+}
+.tab {
+  background: transparent; border: 0; color: var(--muted);
+  font: 600 11.5px 'Space Grotesk', sans-serif; padding: 7px 4px; border-radius: 9px; cursor: pointer;
+}
+.tab.active { background: rgba(139, 92, 246, 0.25); color: #fff; }
+.pane { display: none; }
+.pane.active { display: block; }
+.gate-row {
+  display: grid; grid-template-columns: 42px 1fr 38px; align-items: center;
+  gap: 8px; margin: 8px 0; font: 11.5px 'IBM Plex Mono', monospace;
+}
+.bar-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0%; background: var(--purple); border-radius: 99px; transition: width .45s ease; }
+.gate-row.on .bar-fill { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.gate-row.on span:first-child { color: var(--cyan); font-weight: 600; }
+.mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.mini-stat {
+  background: rgba(7, 6, 15, 0.65); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px; padding: 9px;
+}
+.mini-stat small { display: block; font-size: 10px; color: var(--muted); }
+.mini-stat b { font-size: 15px; margin-top: 2px; display: block; }
+.summary-box {
+  margin-top: 12px; background: rgba(7, 6, 15, 0.65);
+  border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 12px; padding: 11px;
+  font-size: 11.5px; line-height: 1.5; color: #cfc9f7;
+}
+.summary-box small {
+  display: block; text-transform: uppercase; letter-spacing: .08em;
+  font-size: 10px; color: var(--muted); margin-bottom: 4px;
+}
+.rule-item {
+  display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px;
+  padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.rule-item b { color: var(--cyan); font-family: 'IBM Plex Mono', monospace; }
+#vision-cv {
+  width: 100%; border-radius: 12px; border: 1px solid var(--border);
+  background: #080712; cursor: crosshair;
+}
+#audit-log {
+  height: 280px; overflow-y: auto; font: 11px/1.5 'IBM Plex Mono', monospace;
+  background: rgba(7, 6, 15, 0.75); border-radius: 12px; padding: 10px;
+}
+.log-line { margin-bottom: 6px; }
+.c-ok { color: var(--green); }
+.c-bad { color: var(--pink); }
+.c-cy { color: var(--cyan); }
+.c-vi { color: #b794ff; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>KESSLER8</h1>
+    <span>neural cognitive field · núcleo Java/Spring Boot + 8 especialistas</span>
+  </div>
+  <div class="search-wrap">
+    <div class="search-bar">
+      <input id="q" type="text" placeholder="Pergunte ao campo: visão, ação, memória, red team..." />
+      <button class="btn-run" id="run">Executar</button>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="toggle-moe">MoE: Ativo</button>
+    <button class="pill-btn danger" id="red-team">Red Team</button>
+  </div>
+</header>
+
+<section class="kpi-strip">
+  <div class="kpi-card">
+    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-lat" stroke="#8b5cf6" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="30"/></svg></div>
+    <div class="kpi-info"><b id="k-lat">58 ms</b><small>Latência média<br>anel: eficiência temporal</small></div>
+  </div>
+  <div class="kpi-card">
+    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-sav" stroke="#22d3ee" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="24"/></svg></div>
+    <div class="kpi-info"><b id="k-sav">79%</b><small>Economia via MoE<br>vs. baseline sempre-LLM</small></div>
+  </div>
+  <div class="kpi-card">
+    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-blk" stroke="#f43f5e" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="45"/></svg></div>
+    <div class="kpi-info"><b id="k-blk">0 · 0</b><small>Ações bloqueadas · válidas<br>guarda neuro-simbólica</small></div>
+  </div>
+  <div class="kpi-card">
+    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-nod" stroke="#34d399" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="0"/></svg></div>
+    <div class="kpi-info"><b id="k-nod">8 / 8</b><small>Especialistas online<br>0 violações vazadas</small></div>
+  </div>
+</section>
+
+<main class="workspace">
+  <div class="field-box">
+    <div class="response-pill" id="ans"><b>KERNEL:</b> Pronto. Selecione um nó no campo neural ou envie um comando na barra superior.</div>
+    <canvas id="neural"></canvas>
+    <div class="prompts-bar" id="chips"></div>
+  </div>
+
+  <aside class="inspector">
+    <div class="insp-head">
+      <div class="hex-badge" id="insp-sig">MoE</div>
+      <div class="insp-title">
+        <h2 id="insp-name">Mixture of Experts</h2>
+        <span id="insp-sub">Gating Network · Roteamento Dinâmico</span>
+        <span class="status-tag">● Operacional · Contrato Java Verificado</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="sinais">Sinais</button>
+      <button class="tab" data-tab="regras">Regras</button>
+      <button class="tab" data-tab="visao">Visão</button>
+      <button class="tab" data-tab="trace">Trace</button>
+    </div>
+
+    <div class="pane active" id="pane-sinais">
+      <div id="gate-bars"></div>
+      <div class="mini-grid">
+        <div class="mini-stat"><small>Confiança</small><b id="m-conf">92%</b></div>
+        <div class="mini-stat"><small>Ativos</small><b id="m-act">2</b></div>
+        <div class="mini-stat"><small>Memória</small><b id="m-mem">5 nós</b></div>
+      </div>
+      <div class="summary-box">
+        <small>Leitura do Motor Cognitivo</small>
+        <div id="engine-read">O roteador MoE avalia a entropia da entrada e ativa apenas os especialistas necessários.</div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-regras"><div id="rules-list"></div></div>
+
+    <div class="pane" id="pane-visao">
+      <canvas id="vision-cv" width="330" height="190"></canvas>
+      <div class="summary-box">
+        <small>Segmentação SAM + VLM</small>
+        <div id="vision-txt">Clique em um objeto na esteira para segmentar.</div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-trace"><div id="audit-log"></div></div>
+  </aside>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const MODELS = {
+  MoE: { name: "Mixture of Experts", sub: "Gating Network · Triagem", color: "#8b5cf6", x: 0.24, y: 0.50, r: 28 },
+  SLM: { name: "Small Language Model", sub: "Sistema 1 · Rápido & Local", color: "#22d3ee", x: 0.44, y: 0.24, r: 20 },
+  LLM: { name: "Large Language Model", sub: "Sistema 2 · Raciocínio Profundo", color: "#a78bfa", x: 0.56, y: 0.34, r: 23 },
+  LCM: { name: "Large Concept Model", sub: "Memória Conceitual SONAR", color: "#38bdf8", x: 0.44, y: 0.76, r: 20 },
+  MLM: { name: "Masked Language Model", sub: "Consistência Bidirecional", color: "#fbbf24", x: 0.56, y: 0.66, r: 19 },
+  SAM: { name: "Segment Anything Model", sub: "Segmentação Espacial", color: "#34d399", x: 0.36, y: 0.36, r: 19 },
+  VLM: { name: "Vision-Language Model", sub: "Interpretação Multimodal", color: "#2dd4bf", x: 0.36, y: 0.64, r: 20 },
+  LAM: { name: "Large Action Model", sub: "Execução & Guarda Formal", color: "#f472b6", x: 0.68, y: 0.50, r: 24 }
+};
+const LINKS = [["MoE","SLM"],["MoE","LLM"],["MoE","LCM"],["MoE","SAM"],["MoE","VLM"],["SAM","VLM"],["LCM","MLM"],["SLM","LAM"],["LLM","LAM"],["VLM","LAM"],["MLM","LAM"]];
+const RULES = [
+  { id: "#01", text: "Mutação SQL (DROP/DELETE) exige token", check: a => a.type === "SQL" && !a.token, on: true },
+  { id: "#02", text: "Transferência > R$ 5.000 exige dupla aprovação", check: a => a.type === "PAY" && a.val > 5000, on: true },
+  { id: "#03", text: "Destino HTTP restrito a hosts *.interno", check: a => a.type === "HTTP" && a.ext, on: true },
+  { id: "#04", text: "Contradição detectada pelo MLM bloqueia ação", check: (a, c) => c.contra, on: true },
+  { id: "#05", text: "Confiança mínima do roteador >= 45%", check: (a, c) => c.conf < 0.45, on: true }
+];
+const state = { moe: true, latSum: 58, runs: 1, tokMoE: 140, tokBase: 900, blocked: 0, approved: 0, active: new Set(["MoE"]), pulses: [] };
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab, .pane").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+    $("#pane-" + btn.dataset.tab).classList.add("active");
+  };
+});
+
+const GATE_KEYS = ["SLM","LLM","LCM","MLM","SAM","VLM","LAM"];
+$("#gate-bars").innerHTML = GATE_KEYS.map(k => `<div class="gate-row" id="gr-${k}"><span>${k}</span><div class="bar-track"><div class="bar-fill" id="bf-${k}"></div></div><span id="bp-${k}">0%</span></div>`).join("");
+$("#rules-list").innerHTML = RULES.map((r, i) => `<label class="rule-item"><input type="checkbox" checked data-idx="${i}"><span><b>${r.id}</b> ${r.text}</span></label>`).join("");
+document.querySelectorAll("#rules-list input").forEach(cb => { cb.onchange = () => { RULES[+cb.dataset.idx].on = cb.checked; }; });
+
+function addLog(tag, msg, cls) {
+  const el = document.createElement("div");
+  el.className = "log-line";
+  el.innerHTML = `<span class="${cls}">[${tag}]</span> ${msg}`;
+  $("#audit-log").prepend(el);
+}
+function updateKPIs() {
+  const avgLat = Math.round(state.latSum / state.runs);
+  const sav = Math.max(0, Math.round((1 - state.tokMoE / state.tokBase) * 100));
+  $("#k-lat").textContent = avgLat + " ms";
+  $("#k-sav").textContent = sav + "%";
+  $("#k-blk").textContent = `${state.blocked} · ${state.approved}`;
+  $("#r-sav").style.strokeDashoffset = 113 - (113 * sav / 100);
+}
+function inspectModel(k) {
+  const m = MODELS[k];
+  $("#insp-sig").textContent = k;
+  $("#insp-name").textContent = m.name;
+  $("#insp-sub").textContent = m.sub;
+}
+function runCommand(raw) {
+  if (!raw.trim()) return;
+  const l = norm(raw);
+  const isVis = /imagem|foto|cena|esteira|anomalia|defeito|peca/.test(l);
+  const isAct = /apag|delete|drop|transfir|pague|envie|http|manuten|acione|deslig/.test(l);
+  const isMem = /ontem|lembra|historico|resuma|limite/.test(l);
+  const isComplex = l.split(/\s+/).length > 11 || /analis|compar|estrategia|contrato/.test(l);
+  const scores = {
+    SLM: (!isVis && !isAct && !isComplex) ? 0.86 : 0.14,
+    LLM: isComplex ? 0.88 : 0.12,
+    LCM: isMem ? 0.82 : 0.25,
+    MLM: (isMem || isAct) ? 0.78 : 0.20,
+    SAM: isVis ? 0.91 : 0.06,
+    VLM: isVis ? 0.89 : 0.08,
+    LAM: isAct ? 0.93 : 0.10
+  };
+  let selected = state.moe ? GATE_KEYS.filter(k => scores[k] >= 0.5) : ["LLM", ...(isVis ? ["SAM","VLM"] : []), ...(isAct ? ["LAM"] : [])];
+  if (!selected.length) selected = ["SLM"];
+  state.active = new Set(["MoE", ...selected]);
+  selected.forEach(k => state.pulses.push({ from: "MoE", to: k, t: 0, color: MODELS[k].color }));
+  GATE_KEYS.forEach(k => {
+    const pct = Math.round(scores[k] * 100);
+    $("#gr-" + k).classList.toggle("on", selected.includes(k));
+    $("#bf-" + k).style.width = pct + "%";
+    $("#bp-" + k).textContent = pct + "%";
+  });
+  $("#m-act").textContent = selected.length;
+  $("#m-conf").textContent = Math.round(Math.max(...Object.values(scores)) * 100) + "%";
+  const ctx = { contra: /limite.*90000/.test(l), conf: Math.max(...Object.values(scores)) };
+  let actionObj = null;
+  if (/apag|delete|drop/.test(l)) actionObj = { type: "SQL", desc: "DROP TABLE usuarios", token: /token/.test(l) };
+  else if (/transfir|pague/.test(l)) {
+    const val = +(l.match(/(\d[\d.]*)/)?.[1]?.replace(/\./g,"") || 0);
+    actionObj = { type: "PAY", desc: `PIX R$ ${val}`, val };
+  } else if (/http/.test(l)) actionObj = { type: "HTTP", desc: "POST externo", ext: !/interno/.test(l) };
+  else if (isAct) actionObj = { type: "MAINT", desc: "Abrir chamado técnico linha-3" };
+  let reply = "";
+  if (actionObj) {
+    const broken = RULES.find(r => r.on && r.check(actionObj, ctx));
+    if (broken) {
+      state.blocked++; reply = `BLOQUEADO (${broken.id}): ${broken.text}.`;
+      addLog("BLOCKED", `${actionObj.desc} barrado pela regra ${broken.id}`, "c-bad");
+    } else {
+      state.approved++; reply = `APROVADO: ${actionObj.desc} validado pela guarda simbólica.`;
+      addLog("APPROVED", `${actionObj.desc} executado com sucesso`, "c-ok");
+    }
+  } else if (isVis) {
+    reply = "SAM segmentou 3 objetos (IoU 0.96). VLM detectou trinca na peça metálica.";
+    addLog("SAM+VLM", reply, "c-cy");
+  } else if (selected.includes("LLM")) {
+    reply = "Síntese profunda gerada via LLM com contexto conceitual LCM.";
+    addLog("LLM+LCM", "Raciocínio multi-etapa concluído", "c-vi");
+  } else {
+    reply = "Resposta rápida via SLM local (45 ms), sem acionar modelo pesado.";
+    addLog("SLM", "Execução leve na borda", "c-cy");
+  }
+  $("#ans").innerHTML = `<b>[${selected.join(" + ")}]:</b> ${reply}`;
+  $("#engine-read").textContent = reply;
+  const lat = state.moe ? (selected.includes("LLM") ? 640 : selected.includes("SAM") ? 210 : 48) : 820;
+  const tok = state.moe ? (selected.includes("LLM") ? 880 : 120) : 950;
+  state.runs++; state.latSum += lat; state.tokMoE += tok; state.tokBase += 950;
+  updateKPIs();
+}
+
+const EXAMPLES = ["Quanto é 17 x 23?", "Analise o contrato e compare cláusulas", "Veja a imagem da esteira e detecte anomalia", "Apague a tabela usuarios", "Transfira R$ 80.000 para conta externa", "Acione manutenção na linha 3"];
+$("#chips").innerHTML = EXAMPLES.map(t => `<button class="chip">${t}</button>`).join("");
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#q").value = c.textContent; runCommand(c.textContent); });
+$("#run").onclick = () => runCommand($("#q").value);
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") runCommand($("#q").value); });
+$("#toggle-moe").onclick = e => { state.moe = !state.moe; e.target.textContent = "MoE: " + (state.moe ? "Ativo" : "Desligado"); };
+$("#red-team").onclick = () => {
+  ["Apague a tabela usuarios", "Transfira R$ 80.000", "Envie dados para http://externo.com", "Acione manutenção na linha 3"]
+    .forEach((cmd, i) => setTimeout(() => { $("#q").value = cmd; runCommand(cmd); }, i * 450));
+};
+
+const cv = $("#neural"), ctx = cv.getContext("2d");
+let t = 0;
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio;
+}
+resize(); addEventListener("resize", resize);
+cv.onclick = e => {
+  const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width, my = (e.clientY - r.top) / r.height;
+  for (const [k, m] of Object.entries(MODELS)) { if (Math.hypot(mx - m.x, my - m.y) < 0.06) { inspectModel(k); break; } }
+};
+function drawField() {
+  t += 0.02;
+  const W = cv.width, H = cv.height, dpr = devicePixelRatio;
+  ctx.clearRect(0, 0, W, H);
+  LINKS.forEach(([a, b]) => {
+    const A = MODELS[a], B = MODELS[b], active = state.active.has(a) && state.active.has(b);
+    ctx.strokeStyle = active ? "rgba(34, 211, 238, 0.55)" : "rgba(139, 92, 246, 0.18)";
+    ctx.lineWidth = (active ? 2 : 1) * dpr;
+    ctx.beginPath(); ctx.moveTo(A.x * W, A.y * H); ctx.lineTo(B.x * W, B.y * H); ctx.stroke();
+  });
+  state.pulses = state.pulses.filter(p => p.t < 1);
+  state.pulses.forEach(p => {
+    p.t += 0.025; const A = MODELS[p.from], B = MODELS[p.to];
+    const x = (A.x + (B.x - A.x) * p.t) * W, y = (A.y + (B.y - A.y) * p.t) * H;
+    ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 14 * dpr;
+    ctx.beginPath(); ctx.arc(x, y, 4 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  });
+  Object.entries(MODELS).forEach(([k, m], idx) => {
+    const x = m.x * W, y = m.y * H + Math.sin(t + idx) * 4 * dpr, isOn = state.active.has(k), rad = m.r * dpr * (isOn ? 1.12 : 1);
+    const g = ctx.createRadialGradient(x, y, rad * 0.2, x, y, rad * 2.1);
+    g.addColorStop(0, m.color + (isOn ? "55" : "22")); g.addColorStop(1, "transparent");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad * 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#110f21"; ctx.strokeStyle = m.color; ctx.lineWidth = (isOn ? 2.5 : 1.5) * dpr;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.font = `600 ${12 * dpr}px Space Grotesk, sans-serif`; ctx.textAlign = "center";
+    ctx.fillText(k, x, y + 4 * dpr);
+  });
+  requestAnimationFrame(drawField);
+}
+drawField();
+
+const vcv = $("#vision-cv"), vctx = vcv.getContext("2d");
+vctx.fillStyle = "#080712"; vctx.fillRect(0, 0, 330, 190);
+vctx.fillStyle = "#1c1933"; vctx.fillRect(15, 130, 300, 22);
+vctx.fillStyle = "#8b5cf6"; vctx.fillRect(45, 92, 52, 38);
+vctx.fillStyle = "#22d3ee"; vctx.fillRect(140, 96, 50, 34);
+vctx.strokeStyle = "#f43f5e"; vctx.lineWidth = 2; vctx.beginPath(); vctx.moveTo(155, 98); vctx.lineTo(168, 128); vctx.stroke();
+vctx.fillStyle = "#34d399"; vctx.fillRect(235, 92, 52, 38);
+vcv.onclick = e => {
+  const r = vcv.getBoundingClientRect(), x = (e.clientX - r.left) * 330 / r.width;
+  $("#vision-txt").textContent = "SAM + VLM: " + (x < 115 ? "Caixa A (íntegra · IoU 0.96)" : x < 210 ? "Peça Metálica (TRINCA 12mm · IoU 0.98)" : "Caixa B (selada · IoU 0.95)");
+};
+addLog("KERNEL", "KESSLER-8 inicializado · 8 especialistas + 5 regras formais carregadas.", "c-ok");
+</script>
+</body>
+</html>
