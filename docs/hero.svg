@@ -1,0 +1,172 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bg" cx="40%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#1e1347"/>
+      <stop offset="55%" stop-color="#0c0a1d"/>
+      <stop offset="100%" stop-color="#06050e"/>
+    </radialGradient>
+    <radialGradient id="haloCy" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haloVi" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .title { font: 700 18px system-ui, sans-serif; fill: #f3f0ff; letter-spacing: 3px; }
+      .sub { font: 400 11px monospace; fill: #8b85b8; }
+      .lbl { font: 700 11px system-ui, sans-serif; fill: #ffffff; text-anchor: middle; }
+      .kpi-v { font: 700 15px system-ui, sans-serif; fill: #f3f0ff; }
+      .kpi-l { font: 400 9.5px system-ui, sans-serif; fill: #8b85b8; }
+      .card { fill: #110e24; fill-opacity: 0.88; stroke: #2e2759; stroke-width: 1; }
+      .link { stroke: #8b5cf6; stroke-opacity: 0.28; stroke-width: 1.2; fill: none; }
+      .link-act { stroke: #22d3ee; stroke-width: 1.8; stroke-dasharray: 6 6; fill: none; animation: flow 1.6s linear infinite; }
+      .pulse { animation: beat 2.6s ease-in-out infinite; transform-origin: center; }
+      @keyframes flow { to { stroke-dashoffset: -24; } }
+      @keyframes beat { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="920" height="380" rx="18" fill="url(#bg)" stroke="#2a2352"/>
+
+  <!-- Topbar -->
+  <text x="26" y="34" class="title">KESSLER8</text>
+  <text x="26" y="50" class="sub">neural cognitive field · Java 21 / Spring Boot + 8 especialistas</text>
+
+  <!-- Search pill -->
+  <rect x="330" y="18" width="320" height="30" rx="15" class="card"/>
+  <text x="348" y="37" class="sub">Pergunte ao campo: visão, ação, memória, red team...</text>
+  <circle cx="634" cy="33" r="8" fill="#22d3ee" fill-opacity="0.2" stroke="#22d3ee"/>
+
+  <!-- 4 KPI Cards com anéis (estilo Revenue Pulse) -->
+  <g transform="translate(26, 68)">
+    <rect width="142" height="54" rx="12" class="card"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#262047" stroke-width="3"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="72 95" transform="rotate(-90 28 27)"/>
+    <text x="52" y="25" class="kpi-v">48 ms</text>
+    <text x="52" y="39" class="kpi-l">Latência MoE</text>
+  </g>
+  <g transform="translate(178, 68)">
+    <rect width="142" height="54" rx="12" class="card"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#262047" stroke-width="3"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="78 95" transform="rotate(-90 28 27)"/>
+    <text x="52" y="25" class="kpi-v">82%</text>
+    <text x="52" y="39" class="kpi-l">Economia tokens</text>
+  </g>
+  <g transform="translate(330, 68)">
+    <rect width="142" height="54" rx="12" class="card"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#262047" stroke-width="3"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#f43f5e" stroke-width="3" stroke-dasharray="60 95" transform="rotate(-90 28 27)"/>
+    <text x="52" y="25" class="kpi-v">7 · 12</text>
+    <text x="52" y="39" class="kpi-l">Barradas · Válidas</text>
+  </g>
+  <g transform="translate(482, 68)">
+    <rect width="142" height="54" rx="12" class="card"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#262047" stroke-width="3"/>
+    <circle cx="28" cy="27" r="15" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="95 95" transform="rotate(-90 28 27)"/>
+    <text x="52" y="25" class="kpi-v">8 / 8</text>
+    <text x="52" y="39" class="kpi-l">Especialistas ON</text>
+  </g>
+
+  <!-- Campo Neural (Esquerda/Centro) -->
+  <g>
+    <!-- Conexões -->
+    <line x1="145" y1="245" x2="275" y2="175" class="link-act"/>
+    <line x1="145" y1="245" x2="365" y2="205" class="link"/>
+    <line x1="145" y1="245" x2="225" y2="215" class="link-act"/>
+    <line x1="145" y1="245" x2="225" y2="285" class="link"/>
+    <line x1="145" y1="245" x2="275" y2="320" class="link"/>
+    <line x1="225" y1="215" x2="225" y2="285" class="link-act"/>
+    <line x1="275" y1="175" x2="465" y2="245" class="link-act"/>
+    <line x1="365" y1="205" x2="465" y2="245" class="link"/>
+    <line x1="225" y1="285" x2="465" y2="245" class="link"/>
+    <line x1="275" y1="320" x2="365" y2="295" class="link"/>
+    <line x1="365" y1="295" x2="465" y2="245" class="link"/>
+
+    <!-- Partículas animadas nos caminhos -->
+    <circle r="3.5" fill="#22d3ee" filter="url(#glow)">
+      <animateMotion dur="2s" repeatCount="indefinite" path="M145,245 L275,175 L465,245"/>
+    </circle>
+    <circle r="3.5" fill="#34d399" filter="url(#glow)">
+      <animateMotion dur="2.6s" repeatCount="indefinite" path="M145,245 L225,215 L225,285 L465,245"/>
+    </circle>
+
+    <!-- Nós dos 8 especialistas -->
+    <circle cx="145" cy="245" r="44" fill="url(#haloVi)" class="pulse"/>
+    <circle cx="145" cy="245" r="24" fill="#120f26" stroke="#8b5cf6" stroke-width="2.5"/>
+    <text x="145" y="249" class="lbl">MoE</text>
+
+    <circle cx="275" cy="175" r="32" fill="url(#haloCy)" class="pulse"/>
+    <circle cx="275" cy="175" r="18" fill="#120f26" stroke="#22d3ee" stroke-width="2"/>
+    <text x="275" y="179" class="lbl">SLM</text>
+
+    <circle cx="365" cy="205" r="20" fill="#120f26" stroke="#a78bfa" stroke-width="1.8"/>
+    <text x="365" y="209" class="lbl">LLM</text>
+
+    <circle cx="225" cy="215" r="17" fill="#120f26" stroke="#34d399" stroke-width="2"/>
+    <text x="225" y="219" class="lbl">SAM</text>
+
+    <circle cx="225" cy="285" r="18" fill="#120f26" stroke="#2dd4bf" stroke-width="1.8"/>
+    <text x="225" y="289" class="lbl">VLM</text>
+
+    <circle cx="275" cy="320" r="18" fill="#120f26" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="275" y="324" class="lbl">LCM</text>
+
+    <circle cx="365" cy="295" r="17" fill="#120f26" stroke="#fbbf24" stroke-width="1.8"/>
+    <text x="365" y="299" class="lbl">MLM</text>
+
+    <circle cx="465" cy="245" r="38" fill="url(#haloVi)" class="pulse"/>
+    <circle cx="465" cy="245" r="22" fill="#120f26" stroke="#f472b6" stroke-width="2.5"/>
+    <text x="465" y="249" class="lbl">LAM</text>
+  </g>
+
+  <!-- Card Inspetor Direito (Estilo Revenue Pulse) -->
+  <g transform="translate(642, 68)">
+    <rect width="252" height="288" rx="18" class="card"/>
+    <rect x="16" y="16" width="32" height="32" rx="9" fill="#8b5cf6" fill-opacity="0.22" stroke="#22d3ee"/>
+    <text x="32" y="36" class="lbl" fill="#22d3ee">MoE</text>
+    <text x="58" y="30" class="kpi-v" font-size="13">Gating Network</text>
+    <text x="58" y="44" class="kpi-l" fill="#34d399">● Guarda Formal Ativa</text>
+
+    <!-- Abas -->
+    <rect x="16" y="60" width="220" height="22" rx="7" fill="#090814"/>
+    <rect x="18" y="62" width="54" height="18" rx="6" fill="#8b5cf6" fill-opacity="0.35"/>
+    <text x="45" y="74" class="lbl" font-size="9.5">Sinais</text>
+    <text x="98" y="74" class="kpi-l" text-anchor="middle">Regras</text>
+    <text x="152" y="74" class="kpi-l" text-anchor="middle">Visão</text>
+    <text x="205" y="74" class="kpi-l" text-anchor="middle">Trace</text>
+
+    <!-- Barras de ativação -->
+    <text x="16" y="104" class="sub">SLM</text>
+    <rect x="52" y="96" width="144" height="6" rx="3" fill="#1e1a3b"/>
+    <rect x="52" y="96" width="124" height="6" rx="3" fill="#22d3ee"/>
+    <text x="206" y="104" class="sub">86%</text>
+
+    <text x="16" y="124" class="sub">LAM</text>
+    <rect x="52" y="116" width="144" height="6" rx="3" fill="#1e1a3b"/>
+    <rect x="52" y="116" width="132" height="6" rx="3" fill="#f472b6"/>
+    <text x="206" y="124" class="sub">92%</text>
+
+    <text x="16" y="144" class="sub">SAM</text>
+    <rect x="52" y="136" width="144" height="6" rx="3" fill="#1e1a3b"/>
+    <rect x="52" y="136" width="110" height="6" rx="3" fill="#34d399"/>
+    <text x="206" y="144" class="sub">76%</text>
+
+    <text x="16" y="164" class="sub">LLM</text>
+    <rect x="52" y="156" width="144" height="6" rx="3" fill="#1e1a3b"/>
+    <rect x="52" y="156" width="24" height="6" rx="3" fill="#8b5cf6"/>
+    <text x="206" y="164" class="sub">14%</text>
+
+    <!-- Leitura do motor -->
+    <rect x="16" y="184" width="220" height="86" rx="10" fill="#090814" stroke="#262047"/>
+    <text x="26" y="201" class="kpi-l">LEITURA DO MOTOR</text>
+    <text x="26" y="218" class="sub" fill="#d8d4ff">Roteamento MoE ativou SLM + LAM.</text>
+    <text x="26" y="234" class="sub" fill="#34d399">✔ Ação validada pelas 7 regras.</text>
+    <text x="26" y="254" class="sub" fill="#22d3ee">Clique para abrir o painel ao vivo →</text>
+  </g>
+</svg>
