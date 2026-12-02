@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Alterado
+- Painel (`docs/index.html`, `docs/assets/panel.js`) reescrito como cockpit holográfico: palco 3D com ligações entre os nós (hover destaca barras, cartões e regras), anéis de KPI, abas Sinais, Regras, Visão, Memória e Trace, limites de política ajustáveis ao vivo e bateria de Red team executada sobre a guarda real (porta JS). O núcleo `kessler-core.js` e o README permanecem inalterados.
+
 ## [1.0.0] — 2026-12-02
 
 ### Adicionado
