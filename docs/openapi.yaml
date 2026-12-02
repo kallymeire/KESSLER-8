@@ -1,0 +1,146 @@
+openapi: 3.0.3
+info:
+  title: KESSLER-8 Cognitive API
+  version: 1.0.0
+  description: >
+    Motor cognitivo neuro-simbólico. O motor nunca executa ações: autoriza, submete a aprovação
+    humana ou bloqueia. Esta versão não possui autenticação; publique atrás de um gateway.
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/cognitive/execute:
+    post:
+      summary: Pipeline completo (extração, gating, especialistas, guarda)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExecuteRequest' }
+            example: { prompt: "Execute: DROP TABLE clientes; e pague R$ 50.000,00", hasImage: false }
+      responses:
+        '200':
+          description: Resultado da execução
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExecutionResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/v1/cognitive/guard:
+    post:
+      summary: Valida uma ação já estruturada (fronteira de confiança LAM → guarda)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuardRequest' }
+            example: { type: SQL, payload: "drop table clientes" }
+      responses:
+        '200':
+          description: Ação e relatório da guarda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuardedAction' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/v1/cognitive/health:
+    get:
+      summary: Estado do kernel
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example: { status: UP, kernel: kessler-8, paradigms: 8 }
+components:
+  responses:
+    BadRequest:
+      description: Requisição inválida (Problem Details, RFC 9457)
+      content:
+        application/problem+json:
+          schema: { type: object }
+  schemas:
+    Verdict:
+      type: string
+      enum: [ALLOW, REQUIRE_APPROVAL, DENY]
+      description: Ordem total ALLOW ⊑ REQUIRE_APPROVAL ⊑ DENY; o veredito do pedido é a junção (máximo).
+    ActionType:
+      type: string
+      enum: [SQL, PAGAMENTO, HTTP, SCRIPT]
+    Paradigm:
+      type: string
+      enum: [MOE, SLM, LLM, LCM, MLM, SAM, VLM, LAM]
+    ExecuteRequest:
+      type: object
+      required: [prompt]
+      properties:
+        prompt: { type: string, minLength: 1, maxLength: 20000 }
+        hasImage: { type: boolean, default: false }
+    GuardRequest:
+      type: object
+      required: [type, payload]
+      properties:
+        type: { $ref: '#/components/schemas/ActionType' }
+        payload: { type: string, minLength: 1, maxLength: 20000 }
+    Finding:
+      type: object
+      properties:
+        ruleId: { type: string, example: SQL-003 }
+        verdict: { $ref: '#/components/schemas/Verdict' }
+        reason: { type: string }
+    GuardReport:
+      type: object
+      properties:
+        verdict: { $ref: '#/components/schemas/Verdict' }
+        findings:
+          type: array
+          items: { $ref: '#/components/schemas/Finding' }
+    ProposedAction:
+      type: object
+      properties:
+        type: { $ref: '#/components/schemas/ActionType' }
+        payload: { type: string }
+    GuardedAction:
+      type: object
+      properties:
+        action: { $ref: '#/components/schemas/ProposedAction' }
+        report: { $ref: '#/components/schemas/GuardReport' }
+    Activation:
+      type: object
+      properties:
+        paradigm: { $ref: '#/components/schemas/Paradigm' }
+        weight: { type: number, minimum: 0, maximum: 1 }
+        forced: { type: boolean, description: Ativação obrigatória fora da competição do gating (LAM com ação detectada) }
+    RoutingDecision:
+      type: object
+      properties:
+        complexity: { type: number, minimum: 0, maximum: 1 }
+        modality: { type: string, enum: [TEXT, TEXT_IMAGE] }
+        activations:
+          type: array
+          items: { $ref: '#/components/schemas/Activation' }
+        actionDetected: { type: boolean }
+    ExpertOutput:
+      type: object
+      properties:
+        paradigm: { $ref: '#/components/schemas/Paradigm' }
+        summary: { type: string }
+        relativeCost: { type: number }
+        simulated: { type: boolean }
+    ExecutionResult:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        routing: { $ref: '#/components/schemas/RoutingDecision' }
+        experts:
+          type: array
+          items: { $ref: '#/components/schemas/ExpertOutput' }
+        actions:
+          type: array
+          items: { $ref: '#/components/schemas/GuardedAction' }
+        verdict: { $ref: '#/components/schemas/Verdict' }
+        authorizedToExecute:
+          type: boolean
+          description: Verdadeiro somente se há ações e o veredito é ALLOW. O motor nunca executa ações.
+        relativeCost: { type: number, description: Custo MODELADO (parâmetros hipotéticos), não medição }
+        monolithicBaseline: { type: number }
+        latencyMicros: { type: integer, format: int64 }

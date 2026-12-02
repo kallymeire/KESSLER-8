@@ -1,19 +1,22 @@
-﻿server:
+server:
   port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
 
 spring:
   application:
-    name: kessler8-cognitive-engine
-  datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/kessler8}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: false
+    name: kessler-8
+  mvc:
+    problemdetails:
+      enabled: true
 
-kessler8:
-  ollama:
-    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
-    model: ${OLLAMA_MODEL:llama3.2}
+kessler:
+  guard:
+    auto-approve-limit: 500     # pagamentos até aqui passam sem aprovação humana
+    hard-limit: 10000           # acima disso: DENY incondicional
+    http-allowlist: []          # se preenchida, hosts fora da lista exigem aprovação
+  moe:
+    top-k: 3
+    temperature: 0.7
+    min-weight: 0.10

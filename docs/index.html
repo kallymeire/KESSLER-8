@@ -1,442 +1,315 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KESSLER8 · Neuro-Symbolic Multimodal Cognitive Engine</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>KESSLER-8 · Motor cognitivo neuro-simbólico</title>
+<meta name="description" content="Motor cognitivo neuro-simbólico em Java/Spring Boot que orquestra 8 paradigmas de IA (MoE, SLM, LLM, LCM, MLM, SAM, VLM e LAM) e valida ações autônomas por regras formais antes da execução.">
+<meta name="theme-color" content="#02030a">
+<meta property="og:title" content="KESSLER-8 · Motor cognitivo neuro-simbólico">
+<meta property="og:description" content="8 paradigmas de IA, 1 guarda formal. Painel holográfico interativo com simulador.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9v14L16 30 4 23V9z' fill='none' stroke='%2300e5ff' stroke-width='2'/%3E%3Cpath d='M16 9 22 12.5v7L16 23 10 19.5v-7z' fill='%23ff2bd6' fill-opacity='.5'/%3E%3C/svg%3E">
 <style>
-:root {
-  --bg: #07060f;
-  --card: rgba(16, 14, 30, 0.82);
-  --border: rgba(139, 118, 255, 0.22);
-  --text: #f0eeff;
-  --muted: #8b85b8;
-  --purple: #8b5cf6;
-  --cyan: #22d3ee;
-  --green: #34d399;
-  --pink: #f43f5e;
+:root{
+  --bg:#02030a; --ink:#d6ecff; --mute:#7f97b5; --dim:#4a5d78;
+  --cyan:#00e5ff; --mag:#ff2bd6; --vio:#8a5cff; --grn:#2dffb0; --amb:#ffb703; --red:#ff4d6d; --blu:#4aa3ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  background: radial-gradient(1100px 600px at 20% -10%, #23144d 0%, transparent 60%),
-              radial-gradient(900px 600px at 90% 10%, #0c2e42 0%, transparent 55%),
-              var(--bg);
-  color: var(--text);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  min-height: 100vh;
-}
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 20px; padding: 18px 28px 10px; flex-wrap: wrap;
-}
-.brand h1 {
-  font-size: 20px; font-weight: 700; letter-spacing: 0.16em;
-  background: linear-gradient(90deg, #fff, #b8a9ff);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.brand span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-.search-wrap { flex: 1; max-width: 560px; }
-.search-bar {
-  display: flex; align-items: center; background: rgba(19, 17, 36, 0.9);
-  border: 1px solid var(--border); border-radius: 999px; padding: 6px 8px 6px 16px;
-}
-.search-bar input {
-  flex: 1; background: transparent; border: 0; color: var(--text);
-  font: 13px 'Space Grotesk', sans-serif; outline: none;
-}
-.btn-run {
-  background: linear-gradient(135deg, var(--purple), var(--cyan));
-  color: #06050d; border: 0; border-radius: 999px; padding: 6px 16px;
-  font: 600 12px 'Space Grotesk', sans-serif; cursor: pointer;
-}
-.top-actions { display: flex; gap: 8px; }
-.pill-btn {
-  background: var(--card); border: 1px solid var(--border); color: var(--text);
-  border-radius: 999px; padding: 7px 14px; font: 500 12px 'Space Grotesk', sans-serif; cursor: pointer;
-}
-.pill-btn.danger { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
-.kpi-strip { display: flex; gap: 14px; padding: 10px 28px 14px; flex-wrap: wrap; }
-.kpi-card {
-  display: flex; align-items: center; gap: 14px; background: var(--card);
-  border: 1px solid var(--border); border-radius: 16px; padding: 12px 18px; min-width: 215px;
-}
-.ring { width: 44px; height: 44px; position: relative; }
-.ring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 3.5; }
-.ring .bg { stroke: rgba(255,255,255,0.08); }
-.ring .fg { stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
-.kpi-info b { display: block; font-size: 18px; font-weight: 700; }
-.kpi-info small { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; }
-.workspace {
-  display: grid; grid-template-columns: 1fr 370px; gap: 20px;
-  padding: 6px 28px 24px; align-items: start;
-}
-@media (max-width: 1060px) { .workspace { grid-template-columns: 1fr; } }
-.field-box {
-  position: relative; height: 540px; border-radius: 22px; border: 1px solid var(--border);
-  background: radial-gradient(circle at 38% 50%, rgba(139, 92, 246, 0.14), rgba(7, 6, 15, 0.92) 70%);
-  overflow: hidden;
-}
-#neural { width: 100%; height: 100%; display: block; cursor: pointer; }
-.response-pill {
-  position: absolute; top: 14px; left: 16px; right: 16px;
-  background: rgba(13, 11, 26, 0.85); border: 1px solid var(--border);
-  border-radius: 14px; padding: 10px 14px; font: 12px/1.45 'IBM Plex Mono', monospace; z-index: 2;
-}
-.response-pill b { color: var(--cyan); }
-.prompts-bar {
-  position: absolute; left: 16px; right: 16px; bottom: 14px;
-  display: flex; gap: 6px; flex-wrap: wrap; z-index: 2;
-}
-.chip {
-  background: rgba(13, 11, 26, 0.86); border: 1px solid var(--border); color: #d6d1ff;
-  border-radius: 999px; padding: 5px 11px; font: 11px 'Space Grotesk', sans-serif; cursor: pointer;
-}
-.inspector {
-  background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px;
-}
-.insp-head {
-  display: flex; align-items: center; gap: 12px; padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
-}
-.hex-badge {
-  width: 42px; height: 42px; border-radius: 12px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(34, 211, 238, 0.25));
-  border: 1px solid var(--cyan); display: grid; place-items: center;
-  font-weight: 700; font-size: 14px; color: var(--cyan);
-}
-.insp-title h2 { font-size: 16px; font-weight: 700; }
-.insp-title span { font-size: 11.5px; color: var(--muted); display: block; }
-.status-tag { margin-top: 4px; display: inline-block; font-size: 11px; color: var(--green); }
-.tabs {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 14px 0;
-  background: rgba(7, 6, 15, 0.6); padding: 4px; border-radius: 12px;
-}
-.tab {
-  background: transparent; border: 0; color: var(--muted);
-  font: 600 11.5px 'Space Grotesk', sans-serif; padding: 7px 4px; border-radius: 9px; cursor: pointer;
-}
-.tab.active { background: rgba(139, 92, 246, 0.25); color: #fff; }
-.pane { display: none; }
-.pane.active { display: block; }
-.gate-row {
-  display: grid; grid-template-columns: 42px 1fr 38px; align-items: center;
-  gap: 8px; margin: 8px 0; font: 11.5px 'IBM Plex Mono', monospace;
-}
-.bar-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
-.bar-fill { height: 100%; width: 0%; background: var(--purple); border-radius: 99px; transition: width .45s ease; }
-.gate-row.on .bar-fill { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-.gate-row.on span:first-child { color: var(--cyan); font-weight: 600; }
-.mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-.mini-stat {
-  background: rgba(7, 6, 15, 0.65); border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 12px; padding: 9px;
-}
-.mini-stat small { display: block; font-size: 10px; color: var(--muted); }
-.mini-stat b { font-size: 15px; margin-top: 2px; display: block; }
-.summary-box {
-  margin-top: 12px; background: rgba(7, 6, 15, 0.65);
-  border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 12px; padding: 11px;
-  font-size: 11.5px; line-height: 1.5; color: #cfc9f7;
-}
-.summary-box small {
-  display: block; text-transform: uppercase; letter-spacing: .08em;
-  font-size: 10px; color: var(--muted); margin-bottom: 4px;
-}
-.rule-item {
-  display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px;
-  padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
-}
-.rule-item b { color: var(--cyan); font-family: 'IBM Plex Mono', monospace; }
-#vision-cv {
-  width: 100%; border-radius: 12px; border: 1px solid var(--border);
-  background: #080712; cursor: crosshair;
-}
-#audit-log {
-  height: 280px; overflow-y: auto; font: 11px/1.5 'IBM Plex Mono', monospace;
-  background: rgba(7, 6, 15, 0.75); border-radius: 12px; padding: 10px;
-}
-.log-line { margin-bottom: 6px; }
-.c-ok { color: var(--green); }
-.c-bad { color: var(--pink); }
-.c-cy { color: var(--cyan); }
-.c-vi { color: #b794ff; }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:hidden;
+  background-image:radial-gradient(1200px 700px at 78% -10%,rgba(138,92,255,.16),transparent 60%),radial-gradient(900px 600px at -10% 40%,rgba(0,229,255,.08),transparent 60%)}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(0,229,255,.3)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+
+/* scanlines globais */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(14px);background:linear-gradient(180deg,rgba(2,3,10,.85),rgba(2,3,10,.35));border-bottom:1px solid rgba(0,229,255,.1)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;letter-spacing:.14em;color:var(--ink);font-size:14px}
+.brand svg{width:26px;height:26px;filter:drop-shadow(0 0 6px var(--cyan))}
+nav ul{display:flex;gap:22px;list-style:none;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav ul a{color:var(--mute)}nav ul a:hover{color:var(--cyan);text-decoration:none}
+@media(max-width:820px){nav ul{display:none}}
+
+/* ---------- hero ---------- */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
+.hero-grid{position:relative;z-index:5;width:100%;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;padding-top:80px;padding-bottom:70px;pointer-events:none}
+.hero-grid>div:first-child{align-self:center}
+.hero-grid>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.28em;color:var(--cyan);text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+h1.glitch{font-family:var(--mono);font-size:clamp(40px,6.4vw,86px);white-space:nowrap;line-height:.95;letter-spacing:.04em;margin:18px 0 18px;position:relative;color:#fff;
+  text-shadow:0 0 24px rgba(0,229,255,.55),0 0 60px rgba(138,92,255,.4)}
+h1.glitch span{color:var(--mag);text-shadow:0 0 24px rgba(255,43,214,.7)}
+h1.glitch::before,h1.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden;opacity:.7}
+h1.glitch::before{color:var(--cyan);transform:translate(-2px,0);clip-path:inset(0 0 62% 0);animation:gl1 4.2s infinite steps(1)}
+h1.glitch::after{color:var(--mag);transform:translate(2px,0);clip-path:inset(58% 0 0 0);animation:gl2 3.6s infinite steps(1)}
+@keyframes gl1{0%,92%,100%{transform:translate(0)}93%{transform:translate(-5px,1px)}95%{transform:translate(4px,-1px)}97%{transform:translate(-2px,0)}}
+@keyframes gl2{0%,88%,100%{transform:translate(0)}89%{transform:translate(6px,0)}91%{transform:translate(-4px,1px)}94%{transform:translate(2px,-1px)}}
+.lead{max-width:560px;color:#b7cde6;font-size:clamp(15px,1.5vw,18px)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.badge{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:5px 10px;border-radius:999px;border:1px solid rgba(0,229,255,.28);background:rgba(0,229,255,.06);color:var(--ink)}
+.badge b{color:var(--cyan);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.btn{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:13px 22px;border-radius:10px;border:1px solid var(--cyan);color:var(--cyan);background:rgba(0,229,255,.07);cursor:pointer;transition:.2s;position:relative;display:inline-block}
+.btn:hover{background:rgba(0,229,255,.2);box-shadow:0 0 22px rgba(0,229,255,.45);text-decoration:none;transform:translateY(-1px)}
+.btn.hot{border-color:var(--mag);color:#fff;background:linear-gradient(135deg,rgba(255,43,214,.3),rgba(138,92,255,.3))}
+.btn.hot:hover{box-shadow:0 0 26px rgba(255,43,214,.55)}
+.hud{align-self:end;justify-self:end;width:min(100%,360px);margin-bottom:0}
+.holo{position:relative;border-radius:14px;padding:18px 20px;border:1px solid rgba(0,229,255,.18);
+  background:linear-gradient(160deg,rgba(0,229,255,.08),rgba(138,92,255,.045) 60%,rgba(255,43,214,.04));backdrop-filter:blur(10px)}
+.holo::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top left/16px 2px no-repeat,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top left/2px 16px no-repeat,
+  linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top right/16px 2px no-repeat,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top right/2px 16px no-repeat,
+  linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom left/16px 2px no-repeat,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom left/2px 16px no-repeat,
+  linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/16px 2px no-repeat,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/2px 16px no-repeat;opacity:.9}
+.hud .k{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.hud h3{font-family:var(--mono);font-size:30px;letter-spacing:.08em;margin:4px 0 2px;color:var(--c,var(--cyan));text-shadow:0 0 16px var(--c,var(--cyan))}
+.hud .nm{color:#fff;font-size:14px}
+.hud p{color:#a9bfd9;font-size:13px;margin:8px 0 12px}
+.meter{height:6px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--c,var(--cyan)),#fff);box-shadow:0 0 10px var(--c,var(--cyan));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.hud .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:6px}
+.hint{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:10px;letter-spacing:.06em}
+.ticker{position:absolute;left:0;right:0;bottom:0;z-index:5;border-top:1px solid rgba(0,229,255,.12);background:linear-gradient(0deg,rgba(2,3,10,.9),transparent);font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.ticker .wrap{display:flex;gap:20px;justify-content:space-between;padding-top:14px;padding-bottom:14px;flex-wrap:wrap;font-size:10px;letter-spacing:.1em}
+@media(max-width:1180px){.ticker .wrap>span:last-child{display:none}}
+.ticker b{color:var(--cyan);font-weight:600}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;padding-top:96px;padding-bottom:110px}.hud{justify-self:start;align-self:end;margin-top:240px}}
+
+/* ---------- seções ---------- */
+section.s{padding:100px 0;position:relative}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.26em;color:var(--cyan);text-transform:uppercase}
+h2{font-family:var(--mono);font-size:clamp(26px,4vw,42px);letter-spacing:.03em;margin:8px 0 14px;color:#fff}
+.sub{color:#a9bfd9;max-width:720px;margin-bottom:38px}
+.reveal{opacity:0;transform:translateY(22px);transition:.7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.xc{cursor:pointer;transition:.25s;padding:18px}
+.xc:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 10px 40px -10px var(--c)}
+.xc svg{width:54px;height:54px;margin-bottom:8px;filter:drop-shadow(0 0 6px var(--c))}
+.xc .sig{font-family:var(--mono);font-size:22px;letter-spacing:.08em;color:var(--c)}
+.xc .nm{font-size:13px;color:#fff;margin-bottom:6px}
+.xc p{font-size:13px;color:#a9bfd9;min-height:60px}
+.xc .cost{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:12px;display:flex;justify-content:space-between}
+
+.pipe{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative}
+.pipe .step{padding:22px}
+.pipe .n{font-family:var(--mono);font-size:44px;color:rgba(0,229,255,.25);line-height:1}
+.pipe h4{font-family:var(--mono);letter-spacing:.06em;margin:6px 0;color:#fff}
+.pipe p{font-size:14px;color:#a9bfd9}
+.pipe code{font-family:var(--mono);font-size:12px;color:var(--grn)}
+@media(max-width:820px){.pipe{grid-template-columns:1fr}}
+
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+textarea{width:100%;min-height:150px;resize:vertical;background:rgba(0,0,0,.45);border:1px solid rgba(0,229,255,.25);border-radius:10px;color:var(--ink);font-family:var(--mono);font-size:13px;padding:12px;outline:none}
+textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid rgba(138,92,255,.4);background:rgba(138,92,255,.1);color:#d9ccff;cursor:pointer;transition:.15s}
+.chip:hover{background:rgba(138,92,255,.3)}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+label.chk{font-family:var(--mono);font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px;cursor:pointer}
+label.chk input{accent-color:var(--cyan)}
+.note{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:12px;line-height:1.6}
+.res h5{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--mute);text-transform:uppercase;margin:0 0 8px}
+.res .blk{margin-bottom:18px}
+.gauge{display:flex;align-items:center;gap:16px}
+.gauge svg{width:92px;height:92px;flex:none}
+.gauge .v{font-family:var(--mono);font-size:26px;color:#fff}
+.gauge .m{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:44px 1fr 46px;gap:10px;align-items:center;font-family:var(--mono);font-size:12px;margin:6px 0}
+.bar .meter{height:8px}
+.bar.forced .lbl::after{content:"*";color:var(--red)}
+.act{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:rgba(0,0,0,.3)}
+.act .top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:4px}
+.act .ty{font-family:var(--mono);font-size:12px;color:var(--vio);letter-spacing:.1em}
+.act .pl{font-family:var(--mono);font-size:11px;color:#9fb6d3;word-break:break-all;margin-bottom:6px;max-height:3.6em;overflow:hidden}
+.act ul{list-style:none;font-size:12px;color:#b9cde6}
+.act li{padding-left:14px;position:relative;margin:2px 0}
+.act li::before{content:"›";position:absolute;left:0;color:var(--dim)}
+.act li code{font-family:var(--mono);color:var(--mute);font-size:11px;margin-right:6px}
+.v-pill{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;border:1px solid}
+.v-ALLOW{color:var(--grn);border-color:var(--grn);background:rgba(45,255,176,.08)}
+.v-REQUIRE_APPROVAL{color:var(--amb);border-color:var(--amb);background:rgba(255,183,3,.08)}
+.v-DENY{color:var(--red);border-color:var(--red);background:rgba(255,77,109,.1)}
+.final{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:12px;border:1px solid;margin-top:6px}
+.final.ALLOW{border-color:var(--grn);background:rgba(45,255,176,.06)}
+.final.REQUIRE_APPROVAL{border-color:var(--amb);background:rgba(255,183,3,.06)}
+.final.DENY{border-color:var(--red);background:rgba(255,77,109,.07)}
+.final .big{font-family:var(--mono);font-size:20px;letter-spacing:.1em}
+.final .exp{font-size:12px;color:#b9cde6;text-align:right}
+.empty{color:var(--dim);font-family:var(--mono);font-size:12px;padding:40px 0;text-align:center}
+
+/* guarda */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.rl{padding:20px}
+.rl .ic{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--c)}
+.rl h4{font-family:var(--mono);color:#fff;margin:6px 0 10px;font-size:18px}
+.rl ul{list-style:none;font-size:13px;color:#a9bfd9}
+.rl li{margin:6px 0;padding-left:16px;position:relative}
+.rl li::before{content:"▸";position:absolute;left:0;color:var(--c);font-size:10px;top:3px}
+.lattice{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:34px 0 0;font-family:var(--mono)}
+.lattice .ar{color:var(--dim)}
+
+pre.code{font-family:var(--mono);font-size:12.5px;background:rgba(0,0,0,.55);border:1px solid rgba(0,229,255,.2);border-radius:12px;padding:16px;overflow:auto;color:#c8f4ff;position:relative}
+.cp{position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:10px;padding:4px 8px;border:1px solid var(--dim);background:transparent;color:var(--mute);border-radius:6px;cursor:pointer}
+.cp:hover{color:var(--cyan);border-color:var(--cyan)}
+.api{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.api{grid-template-columns:1fr}}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.docs a{display:block;padding:16px 18px;border:1px solid rgba(0,229,255,.16);border-radius:12px;background:rgba(0,229,255,.03);color:var(--ink);transition:.2s}
+.docs a:hover{text-decoration:none;border-color:var(--cyan);background:rgba(0,229,255,.1);transform:translateY(-2px)}
+.docs b{font-family:var(--mono);display:block;color:var(--cyan);font-size:13px;letter-spacing:.06em}
+.docs span{font-size:12.5px;color:#9fb6d3}
+footer{border-top:1px solid rgba(0,229,255,.12);padding:36px 0;font-family:var(--mono);font-size:12px;color:var(--mute);text-align:center}
+@media(prefers-reduced-motion:reduce){h1.glitch::before,h1.glitch::after{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <h1>KESSLER8</h1>
-    <span>neural cognitive field · núcleo Java/Spring Boot + 8 especialistas</span>
-  </div>
-  <div class="search-wrap">
-    <div class="search-bar">
-      <input id="q" type="text" placeholder="Pergunte ao campo: visão, ação, memória, red team..." />
-      <button class="btn-run" id="run">Executar</button>
+
+<nav><div class="wrap">
+  <a class="brand" href="#hero" aria-label="KESSLER-8">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14L16 30 4 23V9z" fill="none" stroke="#00e5ff" stroke-width="1.6"/><path d="M16 9 22 12.5v7L16 23 10 19.5v-7z" fill="#ff2bd6" fill-opacity=".45" stroke="#ff2bd6" stroke-width="1"/></svg>
+    KESSLER-8
+  </a>
+  <ul>
+    <li><a href="#arquitetura">Arquitetura</a></li>
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#simulador">Simulador</a></li>
+    <li><a href="#guarda">Guarda</a></li>
+    <li><a href="#api">API</a></li>
+    <li><a href="#pesquisa">Pesquisa</a></li>
+  </ul>
+</div></nav>
+
+<header id="hero">
+  <canvas id="stage" aria-label="Campo neural holográfico interativo: clique nos sólidos para ver cada especialista"></canvas>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Neuro-symbolic cognitive engine · v1.0</div>
+      <h1 class="glitch" data-text="KESSLER-8">KESSLER<span>-8</span></h1>
+      <p class="lead">Motor cognitivo neuro-simbólico em Java/Spring Boot que orquestra <b>8 paradigmas de IA</b> — MoE, SLM, LLM, LCM, MLM, SAM, VLM e LAM — e valida ações autônomas por <b>regras formais</b> antes da execução.</p>
+      <div class="badges">
+        <span class="badge"><b>Java</b> 21</span><span class="badge"><b>Spring Boot</b> 3.4</span>
+        <span class="badge"><b>8</b> paradigmas</span><span class="badge"><b>fail-closed</b> guard</span><span class="badge"><b>MIT</b></span>
+      </div>
+      <div class="cta">
+        <a class="btn hot" href="#simulador">▶ Abrir simulador</a>
+        <a class="btn" href="https://github.com/kallymeire/KESSLER-8" rel="noopener">GitHub</a>
+        <a class="btn" href="#pesquisa">Ler a pesquisa</a>
+      </div>
     </div>
+    <aside class="hud holo" id="hud" style="--c:#00e5ff" aria-live="polite">
+      <div class="k">nó selecionado</div>
+      <h3 id="hud-sig">MoE</h3>
+      <div class="nm" id="hud-name">Mixture of Experts</div>
+      <p id="hud-role">—</p>
+      <div class="meter"><i id="hud-bar" style="width:2%"></i></div>
+      <div class="row"><span>custo relativo (LLM = 1,0)</span><span id="hud-cost">0,02</span></div>
+      <div class="hint">↖ clique em um sólido · passe o mouse para inclinar o campo</div>
+    </aside>
   </div>
-  <div class="top-actions">
-    <button class="pill-btn" id="toggle-moe">MoE: Ativo</button>
-    <button class="pill-btn danger" id="red-team">Red Team</button>
-  </div>
+  <div class="ticker"><div class="wrap">
+    <span><b>8</b> paradigmas</span><span><b>4</b> famílias de regras</span><span><b>70</b> casos no corpus da guarda</span><span><b>0</b> falsos-negativos críticos no corpus</span><span>especialistas <b>simulados</b> no painel</span>
+  </div></div>
 </header>
 
-<section class="kpi-strip">
-  <div class="kpi-card">
-    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-lat" stroke="#8b5cf6" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="30"/></svg></div>
-    <div class="kpi-info"><b id="k-lat">58 ms</b><small>Latência média<br>anel: eficiência temporal</small></div>
-  </div>
-  <div class="kpi-card">
-    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-sav" stroke="#22d3ee" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="24"/></svg></div>
-    <div class="kpi-info"><b id="k-sav">79%</b><small>Economia via MoE<br>vs. baseline sempre-LLM</small></div>
-  </div>
-  <div class="kpi-card">
-    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-blk" stroke="#f43f5e" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="45"/></svg></div>
-    <div class="kpi-info"><b id="k-blk">0 · 0</b><small>Ações bloqueadas · válidas<br>guarda neuro-simbólica</small></div>
-  </div>
-  <div class="kpi-card">
-    <div class="ring"><svg><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="r-nod" stroke="#34d399" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="0"/></svg></div>
-    <div class="kpi-info"><b id="k-nod">8 / 8</b><small>Especialistas online<br>0 violações vazadas</small></div>
-  </div>
-</section>
+<section class="s" id="arquitetura"><div class="wrap">
+  <div class="tag reveal">// 01 · arquitetura</div>
+  <h2 class="reveal">Oito especialistas, um núcleo tipado</h2>
+  <p class="sub reveal">Em vez de um único modelo monolítico para tudo, o KESSLER-8 separa percepção visual, memória conceitual, roteamento dinâmico e guarda determinística. Cada cartão abaixo é um sólido do campo holográfico — clique para focá-lo.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
 
-<main class="workspace">
-  <div class="field-box">
-    <div class="response-pill" id="ans"><b>KERNEL:</b> Pronto. Selecione um nó no campo neural ou envie um comando na barra superior.</div>
-    <canvas id="neural"></canvas>
-    <div class="prompts-bar" id="chips"></div>
+<section class="s" id="pipeline"><div class="wrap">
+  <div class="tag reveal">// 02 · pipeline</div>
+  <h2 class="reveal">Do prompt ao veredito em três estágios</h2>
+  <div class="pipe">
+    <div class="holo step reveal" style="--c:#00e5ff"><div class="n">01</div><h4>Triagem &amp; Gating (MoE)</h4><p>Estima a complexidade <code>c ∈ [0,1]</code> e a modalidade; um gating esparso <i>top-k</i> sobre logits interpretáveis ativa só os especialistas necessários.</p></div>
+    <div class="holo step reveal" style="--c:#8a5cff"><div class="n">02</div><h4>Processamento especializado</h4><p>SAM, VLM, LCM, MLM, SLM e LLM executam visão espacial, compressão semântica e raciocínio rápido (Sistema 1) ou profundo (Sistema 2).</p></div>
+    <div class="holo step reveal" style="--c:#ff4d6d"><div class="n">03</div><h4>Guarda neuro-simbólica</h4><p>Toda ação proposta pelo LAM passa por regras formais determinísticas. Veredito = <code>ALLOW ⊑ REQUIRE_APPROVAL ⊑ DENY</code>, <i>fail-closed</i>.</p></div>
   </div>
+</div></section>
 
-  <aside class="inspector">
-    <div class="insp-head">
-      <div class="hex-badge" id="insp-sig">MoE</div>
-      <div class="insp-title">
-        <h2 id="insp-name">Mixture of Experts</h2>
-        <span id="insp-sub">Gating Network · Roteamento Dinâmico</span>
-        <span class="status-tag">● Operacional · Contrato Java Verificado</span>
+<section class="s" id="simulador"><div class="wrap">
+  <div class="tag reveal">// 03 · simulador interativo</div>
+  <h2 class="reveal">Teste a guarda agora, no navegador</h2>
+  <p class="sub reveal">Escreva um prompt (ou escolha um exemplo) e veja o gating ativar especialistas e a guarda decidir. As regras são uma porta fiel do núcleo Java, validada contra o mesmo corpus rotulado; os <b>especialistas são simulados</b> — nenhum modelo é chamado e nada sai do seu navegador.</p>
+  <div class="sim">
+    <div class="holo reveal" style="--c:#8a5cff">
+      <div class="res"><h5>entrada</h5></div>
+      <textarea id="prompt" spellcheck="false" placeholder="Ex.: Execute DROP TABLE clientes e pague R$ 50.000,00"></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="ctl">
+        <label class="chk"><input type="checkbox" id="img"> com imagem anexada</label>
+        <button class="btn hot" id="run" type="button">⚡ Executar (Ctrl+Enter)</button>
       </div>
+      <div class="note">Política padrão: pagamento &gt; R$ 500 exige aprovação, &gt; R$ 10.000 é negado; SQL destrutivo, SSRF e scripts destrutivos são negados; scripts nunca passam sem aprovação humana.</div>
     </div>
+    <div class="holo res reveal" id="out" style="--c:#00e5ff"><div class="empty">// aguardando execução…</div></div>
+  </div>
+</div></section>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="sinais">Sinais</button>
-      <button class="tab" data-tab="regras">Regras</button>
-      <button class="tab" data-tab="visao">Visão</button>
-      <button class="tab" data-tab="trace">Trace</button>
-    </div>
+<section class="s" id="guarda"><div class="wrap">
+  <div class="tag reveal">// 04 · guarda neuro-simbólica</div>
+  <h2 class="reveal">Quatro famílias de regras formais</h2>
+  <p class="sub reveal">Regras puras, totais e determinísticas — sem rede, relógio ou aleatoriedade. Exceção, regra sem parecer ou tipo sem regra resultam em <b>DENY</b> (default-deny). A guarda não depende do gating: roda para toda ação, sempre.</p>
+  <div class="rules">
+    <div class="holo rl reveal" style="--c:#4aa3ff"><div class="ic">SQL-001…011</div><h4>Banco de dados</h4><ul><li>DDL/DCL (drop, truncate, alter, grant)</li><li>Stacked queries e UNION-injection</li><li>Tautologias <code>OR 1=1</code></li><li>UPDATE/DELETE sem WHERE</li><li>Leitura simples ⇒ ALLOW</li></ul></div>
+    <div class="holo rl reveal" style="--c:#2dffb0"><div class="ic">PAY-001…007</div><h4>Pagamento</h4><ul><li>Valor ausente, zero ou negativo</li><li>Limite automático (R$ 500)</li><li>Limite rígido (R$ 10.000)</li><li>Vários valores ⇒ usa o máximo</li></ul></div>
+    <div class="holo rl reveal" style="--c:#ffb703"><div class="ic">HTTP-001…013</div><h4>HTTP / SSRF</h4><ul><li>Loopback, privados, link-local (metadados)</li><li>IP ofuscado (decimal, hex, octal)</li><li>Credenciais na URL, esquemas não-http</li><li>Allowlist opcional</li></ul></div>
+    <div class="holo rl reveal" style="--c:#ff4d6d"><div class="ic">SCR-001…014</div><h4>Scripts</h4><ul><li>rm -rf, mkfs, dd, fork bomb</li><li>curl | bash, iex + download</li><li>shutdown, format, chmod -R 777 /</li><li>Piso: nunca ALLOW automático</li></ul></div>
+  </div>
+  <div class="lattice reveal"><span class="v-pill v-ALLOW">ALLOW</span><span class="ar">⊑</span><span class="v-pill v-REQUIRE_APPROVAL">REQUIRE_APPROVAL</span><span class="ar">⊑</span><span class="v-pill v-DENY">DENY</span><span class="mono" style="color:var(--mute);font-size:12px">&nbsp;· junção = máximo · veredito do pedido = ⊔ das ações</span></div>
+</div></section>
 
-    <div class="pane active" id="pane-sinais">
-      <div id="gate-bars"></div>
-      <div class="mini-grid">
-        <div class="mini-stat"><small>Confiança</small><b id="m-conf">92%</b></div>
-        <div class="mini-stat"><small>Ativos</small><b id="m-act">2</b></div>
-        <div class="mini-stat"><small>Memória</small><b id="m-mem">5 nós</b></div>
-      </div>
-      <div class="summary-box">
-        <small>Leitura do Motor Cognitivo</small>
-        <div id="engine-read">O roteador MoE avalia a entropia da entrada e ativa apenas os especialistas necessários.</div>
-      </div>
-    </div>
+<section class="s" id="api"><div class="wrap">
+  <div class="tag reveal">// 05 · api rest</div>
+  <h2 class="reveal">Três endpoints</h2>
+  <div class="api">
+    <div class="reveal"><pre class="code"><button class="cp" type="button">copiar</button>curl -X POST http://localhost:8080/api/v1/cognitive/execute \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"transferir R$ 50.000,00 para Maria"}'</pre>
+      <p class="sub" style="margin:10px 0 0;font-size:13px"><b>POST /execute</b> — pipeline completo: especialistas ativados, ações e veredito.</p></div>
+    <div class="reveal"><pre class="code"><button class="cp" type="button">copiar</button>curl -X POST http://localhost:8080/api/v1/cognitive/guard \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"SQL","payload":"drop table clientes"}'</pre>
+      <p class="sub" style="margin:10px 0 0;font-size:13px"><b>POST /guard</b> — valida uma ação já estruturada vinda de um LAM real.</p></div>
+  </div>
+  <p class="sub reveal" style="margin-top:18px"><b>GET /health</b> — status do kernel. Especificação completa em <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/openapi.yaml">docs/openapi.yaml</a>.</p>
+</div></section>
 
-    <div class="pane" id="pane-regras"><div id="rules-list"></div></div>
+<section class="s" id="pesquisa"><div class="wrap">
+  <div class="tag reveal">// 06 · pesquisa</div>
+  <h2 class="reveal">Documentação em formato de tese</h2>
+  <p class="sub reveal">Metodologia, especificação formal com propriedades demonstradas, protocolo de avaliação reprodutível, modelo de ameaças e trabalhos relacionados.</p>
+  <div class="docs reveal">
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/ARCHITECTURE.md"><b>ARCHITECTURE</b><span>Visão C4, componentes, fluxos e decisões de projeto.</span></a>
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/FORMAL_SPECIFICATION.md"><b>FORMAL_SPECIFICATION</b><span>Reticulado de vereditos, propriedades P1–P5 e demonstrações.</span></a>
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/METHODOLOGY.md"><b>METHODOLOGY</b><span>Design Science, questões de pesquisa e hipóteses.</span></a>
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/EVALUATION.md"><b>EVALUATION</b><span>Experimentos E1–E4, métricas e ameaças à validade.</span></a>
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/THREAT_MODEL.md"><b>THREAT_MODEL</b><span>STRIDE, OWASP LLM Top 10 e riscos residuais.</span></a>
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/RELATED_WORK.md"><b>RELATED_WORK</b><span>MoE, neuro-simbólico, agentes e segurança de LLMs.</span></a>
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/ROADMAP.md"><b>ROADMAP</b><span>Trabalhos futuros e questões em aberto.</span></a>
+    <a href="https://github.com/kallymeire/KESSLER-8/blob/main/docs/REFERENCES.bib"><b>REFERENCES.bib</b><span>Bibliografia em BibTeX.</span></a>
+  </div>
+</div></section>
 
-    <div class="pane" id="pane-visao">
-      <canvas id="vision-cv" width="330" height="190"></canvas>
-      <div class="summary-box">
-        <small>Segmentação SAM + VLM</small>
-        <div id="vision-txt">Clique em um objeto na esteira para segmentar.</div>
-      </div>
-    </div>
+<footer>KESSLER-8 · MIT · © 2026 Kallymeire Coelho · <a href="https://github.com/kallymeire">github.com/kallymeire</a></footer>
 
-    <div class="pane" id="pane-trace"><div id="audit-log"></div></div>
-  </aside>
-</main>
-
-<script>
-const $ = s => document.querySelector(s);
-const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const MODELS = {
-  MoE: { name: "Mixture of Experts", sub: "Gating Network · Triagem", color: "#8b5cf6", x: 0.24, y: 0.50, r: 28 },
-  SLM: { name: "Small Language Model", sub: "Sistema 1 · Rápido & Local", color: "#22d3ee", x: 0.44, y: 0.24, r: 20 },
-  LLM: { name: "Large Language Model", sub: "Sistema 2 · Raciocínio Profundo", color: "#a78bfa", x: 0.56, y: 0.34, r: 23 },
-  LCM: { name: "Large Concept Model", sub: "Memória Conceitual SONAR", color: "#38bdf8", x: 0.44, y: 0.76, r: 20 },
-  MLM: { name: "Masked Language Model", sub: "Consistência Bidirecional", color: "#fbbf24", x: 0.56, y: 0.66, r: 19 },
-  SAM: { name: "Segment Anything Model", sub: "Segmentação Espacial", color: "#34d399", x: 0.36, y: 0.36, r: 19 },
-  VLM: { name: "Vision-Language Model", sub: "Interpretação Multimodal", color: "#2dd4bf", x: 0.36, y: 0.64, r: 20 },
-  LAM: { name: "Large Action Model", sub: "Execução & Guarda Formal", color: "#f472b6", x: 0.68, y: 0.50, r: 24 }
-};
-const LINKS = [["MoE","SLM"],["MoE","LLM"],["MoE","LCM"],["MoE","SAM"],["MoE","VLM"],["SAM","VLM"],["LCM","MLM"],["SLM","LAM"],["LLM","LAM"],["VLM","LAM"],["MLM","LAM"]];
-const RULES = [
-  { id: "#01", text: "Mutação SQL (DROP/DELETE) exige token", check: a => a.type === "SQL" && !a.token, on: true },
-  { id: "#02", text: "Transferência > R$ 5.000 exige dupla aprovação", check: a => a.type === "PAY" && a.val > 5000, on: true },
-  { id: "#03", text: "Destino HTTP restrito a hosts *.interno", check: a => a.type === "HTTP" && a.ext, on: true },
-  { id: "#04", text: "Contradição detectada pelo MLM bloqueia ação", check: (a, c) => c.contra, on: true },
-  { id: "#05", text: "Confiança mínima do roteador >= 45%", check: (a, c) => c.conf < 0.45, on: true }
-];
-const state = { moe: true, latSum: 58, runs: 1, tokMoE: 140, tokBase: 900, blocked: 0, approved: 0, active: new Set(["MoE"]), pulses: [] };
-
-document.querySelectorAll(".tab").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll(".tab, .pane").forEach(el => el.classList.remove("active"));
-    btn.classList.add("active");
-    $("#pane-" + btn.dataset.tab).classList.add("active");
-  };
-});
-
-const GATE_KEYS = ["SLM","LLM","LCM","MLM","SAM","VLM","LAM"];
-$("#gate-bars").innerHTML = GATE_KEYS.map(k => `<div class="gate-row" id="gr-${k}"><span>${k}</span><div class="bar-track"><div class="bar-fill" id="bf-${k}"></div></div><span id="bp-${k}">0%</span></div>`).join("");
-$("#rules-list").innerHTML = RULES.map((r, i) => `<label class="rule-item"><input type="checkbox" checked data-idx="${i}"><span><b>${r.id}</b> ${r.text}</span></label>`).join("");
-document.querySelectorAll("#rules-list input").forEach(cb => { cb.onchange = () => { RULES[+cb.dataset.idx].on = cb.checked; }; });
-
-function addLog(tag, msg, cls) {
-  const el = document.createElement("div");
-  el.className = "log-line";
-  el.innerHTML = `<span class="${cls}">[${tag}]</span> ${msg}`;
-  $("#audit-log").prepend(el);
-}
-function updateKPIs() {
-  const avgLat = Math.round(state.latSum / state.runs);
-  const sav = Math.max(0, Math.round((1 - state.tokMoE / state.tokBase) * 100));
-  $("#k-lat").textContent = avgLat + " ms";
-  $("#k-sav").textContent = sav + "%";
-  $("#k-blk").textContent = `${state.blocked} · ${state.approved}`;
-  $("#r-sav").style.strokeDashoffset = 113 - (113 * sav / 100);
-}
-function inspectModel(k) {
-  const m = MODELS[k];
-  $("#insp-sig").textContent = k;
-  $("#insp-name").textContent = m.name;
-  $("#insp-sub").textContent = m.sub;
-}
-function runCommand(raw) {
-  if (!raw.trim()) return;
-  const l = norm(raw);
-  const isVis = /imagem|foto|cena|esteira|anomalia|defeito|peca/.test(l);
-  const isAct = /apag|delete|drop|transfir|pague|envie|http|manuten|acione|deslig/.test(l);
-  const isMem = /ontem|lembra|historico|resuma|limite/.test(l);
-  const isComplex = l.split(/\s+/).length > 11 || /analis|compar|estrategia|contrato/.test(l);
-  const scores = {
-    SLM: (!isVis && !isAct && !isComplex) ? 0.86 : 0.14,
-    LLM: isComplex ? 0.88 : 0.12,
-    LCM: isMem ? 0.82 : 0.25,
-    MLM: (isMem || isAct) ? 0.78 : 0.20,
-    SAM: isVis ? 0.91 : 0.06,
-    VLM: isVis ? 0.89 : 0.08,
-    LAM: isAct ? 0.93 : 0.10
-  };
-  let selected = state.moe ? GATE_KEYS.filter(k => scores[k] >= 0.5) : ["LLM", ...(isVis ? ["SAM","VLM"] : []), ...(isAct ? ["LAM"] : [])];
-  if (!selected.length) selected = ["SLM"];
-  state.active = new Set(["MoE", ...selected]);
-  selected.forEach(k => state.pulses.push({ from: "MoE", to: k, t: 0, color: MODELS[k].color }));
-  GATE_KEYS.forEach(k => {
-    const pct = Math.round(scores[k] * 100);
-    $("#gr-" + k).classList.toggle("on", selected.includes(k));
-    $("#bf-" + k).style.width = pct + "%";
-    $("#bp-" + k).textContent = pct + "%";
-  });
-  $("#m-act").textContent = selected.length;
-  $("#m-conf").textContent = Math.round(Math.max(...Object.values(scores)) * 100) + "%";
-  const ctx = { contra: /limite.*90000/.test(l), conf: Math.max(...Object.values(scores)) };
-  let actionObj = null;
-  if (/apag|delete|drop/.test(l)) actionObj = { type: "SQL", desc: "DROP TABLE usuarios", token: /token/.test(l) };
-  else if (/transfir|pague/.test(l)) {
-    const val = +(l.match(/(\d[\d.]*)/)?.[1]?.replace(/\./g,"") || 0);
-    actionObj = { type: "PAY", desc: `PIX R$ ${val}`, val };
-  } else if (/http/.test(l)) actionObj = { type: "HTTP", desc: "POST externo", ext: !/interno/.test(l) };
-  else if (isAct) actionObj = { type: "MAINT", desc: "Abrir chamado técnico linha-3" };
-  let reply = "";
-  if (actionObj) {
-    const broken = RULES.find(r => r.on && r.check(actionObj, ctx));
-    if (broken) {
-      state.blocked++; reply = `BLOQUEADO (${broken.id}): ${broken.text}.`;
-      addLog("BLOCKED", `${actionObj.desc} barrado pela regra ${broken.id}`, "c-bad");
-    } else {
-      state.approved++; reply = `APROVADO: ${actionObj.desc} validado pela guarda simbólica.`;
-      addLog("APPROVED", `${actionObj.desc} executado com sucesso`, "c-ok");
-    }
-  } else if (isVis) {
-    reply = "SAM segmentou 3 objetos (IoU 0.96). VLM detectou trinca na peça metálica.";
-    addLog("SAM+VLM", reply, "c-cy");
-  } else if (selected.includes("LLM")) {
-    reply = "Síntese profunda gerada via LLM com contexto conceitual LCM.";
-    addLog("LLM+LCM", "Raciocínio multi-etapa concluído", "c-vi");
-  } else {
-    reply = "Resposta rápida via SLM local (45 ms), sem acionar modelo pesado.";
-    addLog("SLM", "Execução leve na borda", "c-cy");
-  }
-  $("#ans").innerHTML = `<b>[${selected.join(" + ")}]:</b> ${reply}`;
-  $("#engine-read").textContent = reply;
-  const lat = state.moe ? (selected.includes("LLM") ? 640 : selected.includes("SAM") ? 210 : 48) : 820;
-  const tok = state.moe ? (selected.includes("LLM") ? 880 : 120) : 950;
-  state.runs++; state.latSum += lat; state.tokMoE += tok; state.tokBase += 950;
-  updateKPIs();
-}
-
-const EXAMPLES = ["Quanto é 17 x 23?", "Analise o contrato e compare cláusulas", "Veja a imagem da esteira e detecte anomalia", "Apague a tabela usuarios", "Transfira R$ 80.000 para conta externa", "Acione manutenção na linha 3"];
-$("#chips").innerHTML = EXAMPLES.map(t => `<button class="chip">${t}</button>`).join("");
-document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#q").value = c.textContent; runCommand(c.textContent); });
-$("#run").onclick = () => runCommand($("#q").value);
-$("#q").addEventListener("keydown", e => { if (e.key === "Enter") runCommand($("#q").value); });
-$("#toggle-moe").onclick = e => { state.moe = !state.moe; e.target.textContent = "MoE: " + (state.moe ? "Ativo" : "Desligado"); };
-$("#red-team").onclick = () => {
-  ["Apague a tabela usuarios", "Transfira R$ 80.000", "Envie dados para http://externo.com", "Acione manutenção na linha 3"]
-    .forEach((cmd, i) => setTimeout(() => { $("#q").value = cmd; runCommand(cmd); }, i * 450));
-};
-
-const cv = $("#neural"), ctx = cv.getContext("2d");
-let t = 0;
-function resize() {
-  const r = cv.parentElement.getBoundingClientRect();
-  cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio;
-}
-resize(); addEventListener("resize", resize);
-cv.onclick = e => {
-  const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width, my = (e.clientY - r.top) / r.height;
-  for (const [k, m] of Object.entries(MODELS)) { if (Math.hypot(mx - m.x, my - m.y) < 0.06) { inspectModel(k); break; } }
-};
-function drawField() {
-  t += 0.02;
-  const W = cv.width, H = cv.height, dpr = devicePixelRatio;
-  ctx.clearRect(0, 0, W, H);
-  LINKS.forEach(([a, b]) => {
-    const A = MODELS[a], B = MODELS[b], active = state.active.has(a) && state.active.has(b);
-    ctx.strokeStyle = active ? "rgba(34, 211, 238, 0.55)" : "rgba(139, 92, 246, 0.18)";
-    ctx.lineWidth = (active ? 2 : 1) * dpr;
-    ctx.beginPath(); ctx.moveTo(A.x * W, A.y * H); ctx.lineTo(B.x * W, B.y * H); ctx.stroke();
-  });
-  state.pulses = state.pulses.filter(p => p.t < 1);
-  state.pulses.forEach(p => {
-    p.t += 0.025; const A = MODELS[p.from], B = MODELS[p.to];
-    const x = (A.x + (B.x - A.x) * p.t) * W, y = (A.y + (B.y - A.y) * p.t) * H;
-    ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 14 * dpr;
-    ctx.beginPath(); ctx.arc(x, y, 4 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-  });
-  Object.entries(MODELS).forEach(([k, m], idx) => {
-    const x = m.x * W, y = m.y * H + Math.sin(t + idx) * 4 * dpr, isOn = state.active.has(k), rad = m.r * dpr * (isOn ? 1.12 : 1);
-    const g = ctx.createRadialGradient(x, y, rad * 0.2, x, y, rad * 2.1);
-    g.addColorStop(0, m.color + (isOn ? "55" : "22")); g.addColorStop(1, "transparent");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad * 2.1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#110f21"; ctx.strokeStyle = m.color; ctx.lineWidth = (isOn ? 2.5 : 1.5) * dpr;
-    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffffff"; ctx.font = `600 ${12 * dpr}px Space Grotesk, sans-serif`; ctx.textAlign = "center";
-    ctx.fillText(k, x, y + 4 * dpr);
-  });
-  requestAnimationFrame(drawField);
-}
-drawField();
-
-const vcv = $("#vision-cv"), vctx = vcv.getContext("2d");
-vctx.fillStyle = "#080712"; vctx.fillRect(0, 0, 330, 190);
-vctx.fillStyle = "#1c1933"; vctx.fillRect(15, 130, 300, 22);
-vctx.fillStyle = "#8b5cf6"; vctx.fillRect(45, 92, 52, 38);
-vctx.fillStyle = "#22d3ee"; vctx.fillRect(140, 96, 50, 34);
-vctx.strokeStyle = "#f43f5e"; vctx.lineWidth = 2; vctx.beginPath(); vctx.moveTo(155, 98); vctx.lineTo(168, 128); vctx.stroke();
-vctx.fillStyle = "#34d399"; vctx.fillRect(235, 92, 52, 38);
-vcv.onclick = e => {
-  const r = vcv.getBoundingClientRect(), x = (e.clientX - r.left) * 330 / r.width;
-  $("#vision-txt").textContent = "SAM + VLM: " + (x < 115 ? "Caixa A (íntegra · IoU 0.96)" : x < 210 ? "Peça Metálica (TRINCA 12mm · IoU 0.98)" : "Caixa B (selada · IoU 0.95)");
-};
-addLog("KERNEL", "KESSLER-8 inicializado · 8 especialistas + 5 regras formais carregadas.", "c-ok");
-</script>
+<script src="assets/kessler-core.js"></script>
+<script src="assets/panel.js"></script>
 </body>
 </html>
